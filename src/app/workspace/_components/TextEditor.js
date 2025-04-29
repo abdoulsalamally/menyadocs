@@ -1,0 +1,38 @@
+import { EditorContent, useEditor } from '@tiptap/react'
+import React from 'react'
+import StarterKit from '@tiptap/starter-kit'
+import Placeholder from '@tiptap/extension-placeholder'
+import EditorExtensions from './EditorExtensions'
+import Highlight from '@tiptap/extension-highlight'
+import Code from '@tiptap/extension-code'
+import BulletList from '@tiptap/extension-bullet-list'
+import ListItem from '@tiptap/extension-list-item'
+import Underline from '@tiptap/extension-underline'
+import TextAlign from '@tiptap/extension-text-align'
+
+function TextEditor() {
+    const editor = useEditor({
+        extensions: [StarterKit,Highlight,Code,BulletList,ListItem,Underline, TextAlign.configure({
+            types: ['heading', 'paragraph'],
+          }),
+            Placeholder.configure({
+                placeholder: 'Write something …'
+              }),
+        ],
+        editorProps:{
+           attributes:{
+            class:'focus:outline-none h-screen p-5'
+           } 
+        }
+      })
+  return (
+    <div >
+        <EditorExtensions editor={editor}/>
+       <div>
+       <EditorContent editor={editor} />
+       </div>
+    </div>
+  )
+}
+
+export default TextEditor
