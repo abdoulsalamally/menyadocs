@@ -17,6 +17,7 @@ import type * as fileStorage from "../fileStorage.js";
 import type * as langchain_db from "../langchain/db.js";
 import type * as messages from "../messages.js";
 import type * as myActions from "../myActions.js";
+import type * as notes from "../notes.js";
 import type * as user from "../user.js";
 
 /**
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   "langchain/db": typeof langchain_db;
   messages: typeof messages;
   myActions: typeof myActions;
+  notes: typeof notes;
   user: typeof user;
 }>;
 export declare const api: FilterApi<

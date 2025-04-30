@@ -9,8 +9,17 @@ import BulletList from '@tiptap/extension-bullet-list'
 import ListItem from '@tiptap/extension-list-item'
 import Underline from '@tiptap/extension-underline'
 import TextAlign from '@tiptap/extension-text-align'
+import { useQuery } from 'convex/react'
+import { api } from '../../../../convex/_generated/api'
 
-function TextEditor() {
+function TextEditor({fileId}) {
+
+  // const GetNoteQuery = useQuery(api.notes.getNotes,{
+  //   fileId:fileId
+  // })
+
+  // console.log('GetNoteQuery',GetNoteQuery);
+
     const editor = useEditor({
         extensions: [StarterKit,Highlight,Code,BulletList,ListItem,Underline, TextAlign.configure({
             types: ['heading', 'paragraph'],

@@ -5,13 +5,14 @@ import { api } from '../../../../convex/_generated/api'
 import { useParams } from 'next/navigation';
 import {chatSession} from '../../../../configs/AIModel'
 import { toast } from 'sonner';
+import { useUser } from '@clerk/nextjs';
 
 
 function EditorExtensions({editor}) {
  const {fileId} = useParams();
   const SearchAI = useAction(api.myActions.search)
-  const AddNotes = useMutation(api.notes.AddNotes)
-
+  const saveNotes = useMutation(api.notes.addNotes)
+ const {user} = useUser()
 
   const onAiClick = async() =>{
     toast("AI is getting your answer...")
@@ -50,7 +51,11 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
 
   editor.commands.setContent(AllText+'<p> <strong>Answer: </strong>'+FinalAns+' </p>')
 
-
+  // saveNotes({
+  //   notes:editor.getHTML(),
+  //   fileId:fileId,
+  //   createdBy:user?.primaryEmailAddress.emailAddress
+  // })
 
           }
 

@@ -1,8 +1,8 @@
-import { mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 
-export const AddNotes = mutation({
-  args: {
+export const addNotes = mutation({
+  args:{
     fileId: v.string(),
     notes: v.any(),
     createdBy: v.string(),
@@ -25,5 +25,18 @@ export const AddNotes = mutation({
       });
     }
     return "Notes added";
+  }
+})
+
+export const getNotes = query({
+  args:{
+    fileId: v.string(),
   },
+  handler: async (ctx, args) => {
+    const record = await ctx.db
+      .query("notes")
+      .filter((q) => q.eq(q.field("fileId"),args.fileId))
+      .collect();
+    return record[0]?.notes;
+  }
 })
