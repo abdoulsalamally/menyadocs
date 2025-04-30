@@ -1,16 +1,20 @@
-import { useAction } from 'convex/react'
+import { useAction, useMutation } from 'convex/react'
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, Highlighter, Italic, List, Sparkles, Underline } from 'lucide-react'
 import React from 'react'
 import { api } from '../../../../convex/_generated/api'
 import { useParams } from 'next/navigation';
 import {chatSession} from '../../../../configs/AIModel'
+import { toast } from 'sonner';
 
 
 function EditorExtensions({editor}) {
  const {fileId} = useParams();
   const SearchAI = useAction(api.myActions.search)
+  const AddNotes = useMutation(api.notes.AddNotes)
+
 
   const onAiClick = async() =>{
+    toast("AI is getting your answer...")
 const selectedText=editor.state.doc.textBetween(
   editor.state.selection.from,
   editor.state.selection.to,
