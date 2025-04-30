@@ -38,7 +38,19 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
  
  const AiModelResult = await chatSession.sendMessage(PROMPT)
  console.log('Aimodel',AiModelResult.response.text())
+
+
+ const FinalAns= AiModelResult.response.text().replace('```','').replace('html','').replace('```','')
+
+  const AllText= editor.getHTML();
+
+  editor.commands.setContent(AllText+'<p> <strong>Answer: </strong>'+FinalAns+' </p>')
+
+
+
           }
+
+
 
 
   return editor&&(
