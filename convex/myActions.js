@@ -7,23 +7,22 @@ import { v } from "convex/values";
 
 export const ingest = action({
   args: {
-    spliText:v.any(),
-    fileId:v.string()
+    spliText: v.any(),
+    fileId: v.string()
   },
-  handler: async (ctx,args) => {
+  handler: async (ctx, args) => {
     await ConvexVectorStore.fromTexts(
-         args.spliText,
-         args.fileId,
+      args.spliText,
+      { fileId: args.fileId }, // Wrap fileId in an object to include it as metadata
       new GoogleGenerativeAIEmbeddings({
-        apiKey:'AIzaSyA5soOGXB7SeFj8nIhJFdA51DyEqzL0w6c',
+        apiKey: 'AIzaSyA5soOGXB7SeFj8nIhJFdA51DyEqzL0w6c',
         model: "text-embedding-004", // 768 dimensions
         taskType: TaskType.RETRIEVAL_DOCUMENT,
         title: "Document title",
       }),
       { ctx }
-
     );
-    return 'Completed embed'
+    return 'Completed embed';
   },
 });
 
@@ -44,7 +43,7 @@ export const search = action({
       { ctx });
 
     const resultOne = await (await vectorStore.similaritySearch(args.query, 1))
-    .filter(q=>q.metadata==args.fileId)
+    .filter(q=>q.metadata.fileId==args.fileId)
 
     console.log('result :::',resultOne);
     return JSON.stringify(resultOne)

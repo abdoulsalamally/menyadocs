@@ -1,5 +1,5 @@
 import { EditorContent, useEditor } from '@tiptap/react'
-import React from 'react'
+import React, { useEffect } from 'react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import EditorExtensions from './EditorExtensions'
@@ -14,11 +14,11 @@ import { api } from '../../../../convex/_generated/api'
 
 function TextEditor({fileId}) {
 
-  // const GetNoteQuery = useQuery(api.notes.getNotes,{
-  //   fileId:fileId
-  // })
+  const GetNoteQuery = useQuery(api.notes.getNotes,{
+    fileId:fileId
+  })
 
-  // console.log('GetNoteQuery',GetNoteQuery);
+  console.log('GetNoteQuery',GetNoteQuery);
 
     const editor = useEditor({
         extensions: [StarterKit,Highlight,Code,BulletList,ListItem,Underline, TextAlign.configure({
@@ -34,6 +34,14 @@ function TextEditor({fileId}) {
            } 
         }
       })
+
+      useEffect(()=>{
+      
+          GetNoteQuery&&editor.commands.setContent(GetNoteQuery)
+  
+      },[GetNoteQuery&&editor])
+
+     
   return (
     <div >
         <EditorExtensions editor={editor}/>

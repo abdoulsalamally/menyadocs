@@ -1,15 +1,24 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-
-
-
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
-const genAI = new GoogleGenerativeAI(apiKey);
 
+let genAI;
+try {
+    genAI = new GoogleGenerativeAI(apiKey);
+} catch (error) {
+    console.error("Error initializing GoogleGenerativeAI:", error);
+    throw error; // Re-throw the error if necessary
+}
 
-const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
-});
+let model;
+try {
+    model = genAI.getGenerativeModel({
+        model: "gemini-1.5-flash",
+    });
+} catch (error) {
+    console.error("Error getting generative model:", error);
+    throw error; // Re-throw the error if necessary
+}
 
 const generationConfig = {
     temperature: 1,
@@ -19,8 +28,15 @@ const generationConfig = {
     responseMimeType: "text/plain",
 };
 
-export const chatSession = model.startChat({
-    generationConfig,
-    history: [],
-});
+let chatSession;
+try {
+    chatSession = model.startChat({
+        generationConfig,
+        history: [],
+    });
+} catch (error) {
+    console.error("Error starting chat session:", error);
+    throw error; // Re-throw the error if necessary
+}
 
+export { chatSession };

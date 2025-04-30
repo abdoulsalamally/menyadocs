@@ -51,11 +51,11 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
 
   editor.commands.setContent(AllText+'<p> <strong>Answer: </strong>'+FinalAns+' </p>')
 
-  // saveNotes({
-  //   notes:editor.getHTML(),
-  //   fileId:fileId,
-  //   createdBy:user?.primaryEmailAddress.emailAddress
-  // })
+  saveNotes({
+    notes:editor.getHTML(),
+    fileId:fileId,
+    createdBy:user?.primaryEmailAddress.emailAddress
+  })
 
           }
 
