@@ -1,20 +1,24 @@
 "use client"
 import { PayPalButtons } from '@paypal/react-paypal-js'
+import { useMutation } from 'convex/react'
 import React from 'react'
+import { api } from '../../../../convex/_generated/api'
+import { useUser } from '@clerk/nextjs'
+import { toast } from 'sonner'
 
 function upgradePlans() {
 
-    const onPaymentSuccess = async () => {
-        // Call your API to update the user's plan in your database
-        console.log('Payment successful! Updating user plan...');
+    const userUpgradePlan = useMutation(api.user.userUpgradePlan)
+    const {user} = useUser();
 
-        // You can use a fetch or axios call to your backend here
-        // For example:
-        // await fetch('/api/update-plan', {
-        //   method: 'POST',
-        //   body: JSON.stringify({ plan: 'pro' }),
-        // });
-      }
+    const onPaymentSuccess = async () => {
+        const result = await userUpgradePlan({userEmail:user?.primaryEmailAddress.emailAddress})
+      
+        console.log(result);
+
+        toast.success('Upgraded successfully')
+        
+    }
 
   return (
     <div>
