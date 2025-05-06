@@ -6,7 +6,7 @@ import React from 'react'
 function WorkspaceHeader({filename}) {
   return (
     <div className='p-4 flex justify-between shadow-md'>
-        <Image src={'/logo.svg'} alt='logo' width={140} height={100}/>
+        <Image src={'/logo.png'} alt='logo' width={180} height={100}/>
         <h2 className='font-bold'>{filename}</h2>
         <div className='flex gap-2 items-center'>
             <Button className=''>

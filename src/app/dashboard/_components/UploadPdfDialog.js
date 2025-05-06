@@ -19,7 +19,8 @@ import { addFileEntryToDb } from '../../../../convex/fileStorage'
   import uuid4 from 'uuid4'
 import { useUser } from '@clerk/nextjs'
 import axios from 'axios'
-function UploadPdfDialog({children}) {
+import { toast } from 'sonner'
+function UploadPdfDialog({children,isMaxFile}) {
 
 const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
 const AddFileEntry = useMutation(api.fileStorage.addFileEntryToDb);  
@@ -80,12 +81,13 @@ const [loading,setLoading] = useState(false);
       
       setLoading(false);
       setOpen(false);
+      toast.success("File Uploaded Successfully")
   }
 
   return (
     <Dialog open={open}>
     <DialogTrigger asChild>
-    <Button className='w-full' onClick={()=>setOpen(true)}>+ Upload PDF File</Button>
+    <Button className='w-full' onClick={()=>setOpen(true)} disabled={isMaxFile}>+ Upload PDF File</Button>
     </DialogTrigger>
     <DialogContent>
       <DialogHeader>
