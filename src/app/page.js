@@ -1,60 +1,16 @@
-// "use client"
-// import { Button } from "@/components/ui/button";
-// import { LogIn } from "lucide-react";
-// import Link from "next/link";
-// import {SignIn, UserButton,useUser} from "@clerk/nextjs"
-// import { useMutation } from "convex/react";
-// import { useEffect } from "react";
-// import { api } from "../../convex/_generated/api";
-
-// export default function Home() {
-
-//   const {user} = useUser();
-//   const createUser=useMutation(api.user.createUser);
-
-//   useEffect(()=>{
-//    user&&CheckUser();
-//   },[user])
-
-//   const CheckUser=async()=>{
-//     const result=await createUser({
-//       email:user?.primaryEmailAddress?.emailAddress,
-//       imageUrl:user?.imageUrl,
-//       userName:user?.fullName
-//     });
-
-
-//   }
-
-//   return (
-// <>
-//     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-//       <SignIn />
-//     </div>
-// </>
-//   );
-// }
-
 "use client"
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle, FileText, Sparkles, Share2, RefreshCw, Search, Mic, BookOpenText, Rocket  } from "lucide-react";
+import { CheckCircle, FileText, Sparkles, Share2, RefreshCw, Search, Mic, BookOpenText, Rocket, Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
-
-
-// Removed unused import
-
-import {SignIn, UserButton,useUser} from "@clerk/nextjs"
+import { SignIn, UserButton, useUser } from "@clerk/nextjs";
 import { useMutation } from "convex/react";
-import { useEffect } from "react";
 import { api } from "../../convex/_generated/api";
 import { PayPalButtons } from "@paypal/react-paypal-js";
-
-
 
 const features = [
   {
@@ -109,77 +65,110 @@ const pricingPlans = [
 
 export default function Home() {
 
+  const { user } = useUser();
+  const createUser = useMutation(api.user.createUser);
+  const userUpgradePlan = useMutation(api.user.userUpgradePlan);
 
-  const {user} = useUser();
-  const createUser=useMutation(api.user.createUser);
-  const userUpgradePlan = useMutation(api.user.userUpgradePlan)
+  // State for mobile nav toggle
+  const [isNavOpen, setIsNavOpen] = useState(false);
 
   const onPaymentSuccess = async () => {
-    const result = await userUpgradePlan({userEmail:user?.primaryEmailAddress.emailAddress})
-  
+    const result = await userUpgradePlan({ userEmail: user?.primaryEmailAddress.emailAddress });
     console.log(result);
+    toast.success('Upgraded successfully');
+  };
 
-    toast.success('Upgraded successfully')
-    
-}
+  useEffect(() => {
+    user && CheckUser();
+  }, [user]);
 
-  useEffect(()=>{
-   user&&CheckUser();
-  },[user])
-
-  const CheckUser=async()=>{
-    const result=await createUser({
-      email:user?.primaryEmailAddress?.emailAddress,
-      imageUrl:user?.imageUrl,
-      userName:user?.fullName
+  const CheckUser = async () => {
+    const result = await createUser({
+      email: user?.primaryEmailAddress?.emailAddress,
+      imageUrl: user?.imageUrl,
+      userName: user?.fullName,
     });
-  }
-
+  };
 
   return (
     <div className="min-h-screen w-full bg-white text-gray-900">
       {/* Navbar */}
       <div className="w-screen min-h-screen bg-gradient-to-r from-rose-100 to-teal-100">
-
-      <header className="flex items-center justify-between px-6 py-4">
-        <Image 
-          src={'/logo.png'}
-          width={160}
-          height={200} 
-          alt="logo"
-        />
-        <nav className="flex space-x-4">
-          <a href="#features" className="hover:underline">Features</a>
-          <a href="#pricing" className="hover:underline">Pricing</a>
-          <a href="#contact" className="hover:underline">Contact</a>
-        
-             {user ? (
+        <header className="flex items-center justify-between px-6 py-4 relative">
+          <Image 
+            src={'/logo.png'}
+            width={160}
+            height={200} 
+            alt="logo"
+          />
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex space-x-4">
+            <a href="#features" className="hover:underline">Features</a>
+            <a href="#pricing" className="hover:underline">Pricing</a>
+            <a href="#contact" className="hover:underline">Contact</a>
+            {user ? (
               <div className="inline-block -mt-1">
                 <UserButton/>
-
               </div>
-   
-  
-      
-   
-      ) : (
-     
-       
-       <Link href={'/sign-in'}>
-         <Button 
-          className=" bg-blue-500 text-white rounded-md cursor-pointer -mt-1"
-        >
-          Get Started
-        
-        </Button>
-       </Link>
-     
-      )}
-        </nav>
-      </header>
-
+            ) : (
+              <Link href={'/sign-in'}>
+                <Button className="bg-blue-500 text-white rounded-md cursor-pointer -mt-1">
+                  Get Started
+                </Button>
+              </Link>
+            )}
+          </nav>
+          {/* Mobile Menu Button */}
+          <button 
+            className="block md:hidden" 
+            onClick={() => setIsNavOpen(!isNavOpen)}
+          >
+            {isNavOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+          {/* Mobile Navigation */}
+          {isNavOpen && (
+            <nav className="absolute top-full left-0 w-full bg-white text-gray-900 flex flex-col p-4 space-y-2 shadow-md md:hidden z-50">
+              <a 
+                href="#features" 
+                className="hover:underline" 
+                onClick={() => setIsNavOpen(false)}
+              >
+                Features
+              </a>
+              <a 
+                href="#pricing" 
+                className="hover:underline" 
+                onClick={() => setIsNavOpen(false)}
+              >
+                Pricing
+              </a>
+              <a 
+                href="#contact" 
+                className="hover:underline" 
+                onClick={() => setIsNavOpen(false)}
+              >
+                Contact
+              </a>
+              {user ? (
+                <div onClick={() => setIsNavOpen(false)}>
+                  <UserButton/>
+                </div>
+              ) : (
+                <Link href={'/sign-in'}>
+                  <Button 
+                    className="bg-blue-500 text-white rounded-md cursor-pointer" 
+                    onClick={() => setIsNavOpen(false)}
+                  >
+                    Get Started
+                  </Button>
+                </Link>
+              )}
+            </nav>
+          )}
+        </header>
+    
       {/* Hero */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div className="relative w-full pt-20 pb-10">
       <section className="text-center py-20 px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -224,7 +213,7 @@ Go to Dashboard
         </motion.div>
       </section>
       </div>
-      </div>
+      </div> 
       {/* Features */}
       <section id="features" className="py-16 bg-gray-50 px-6">
         <div className="max-w-6xl mx-auto">
