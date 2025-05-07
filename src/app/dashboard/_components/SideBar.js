@@ -29,7 +29,7 @@ console.log(GetUSerInfo);
 
   return (
     <div className='shadow-md h-screen p-7'>
-        <Image src={'/logo.png'} alt='logo' width={120} height={120}/>
+        <Image src={'/logo.png'} alt='logo' width={180} height={100}/>
         <div className='mt-10'>
 <UploadPdfDialog isMaxFile={(fileList?.length >= 5 && !GetUSerInfo?.upgrade)?true:false}>
 <Button className='w-full'>+ Upload PDF</Button>
