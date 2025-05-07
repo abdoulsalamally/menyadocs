@@ -40,7 +40,7 @@ import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle, Mic, BookOpenText, Rocket } from "lucide-react";
+import { CheckCircle, FileText, Sparkles, Share2, RefreshCw, Search, Mic, BookOpenText, Rocket  } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
@@ -52,39 +52,40 @@ import {SignIn, UserButton,useUser} from "@clerk/nextjs"
 import { useMutation } from "convex/react";
 import { useEffect } from "react";
 import { api } from "../../convex/_generated/api";
+import { PayPalButtons } from "@paypal/react-paypal-js";
 
 
 
 const features = [
   {
-    title: "Topic Base Lecture",
-    icon: <BookOpenText className="h-6 w-6 text-primary" />,
-    description: "Learn specific topics through interactive AI-driven voice lectures."
+    title: "Rich Note Editor",
+    icon: <FileText className="h-6 w-6 text-primary" />,
+    description: "A powerful, intuitive editor to jot down thoughts, highlight text, organize ideas, and format your research notes as you go."
   },
   {
-    title: "Interview Prep",
-    icon: <Mic className="h-6 w-6 text-primary" />,
-    description: "Practice interviews with an AI voice coach tailored to your domain."
+    title: "Ask AI Anything",
+    icon: <Search className="h-6 w-6 text-primary" />,
+    description: "Ask questions directly inside your PDF and receive instant AI-powered answers that are contextually aware of your document."
   },
   {
-    title: "Quiz Assistance",
+    title: "Auto-Saving",
+    icon: <RefreshCw className="h-6 w-6 text-primary" />,
+    description: " Every change you make is automatically saved in real time — never lose your progress, even for a second."
+  },
+  {
+    title: "Share Notes Easily",
+    icon: <Share2 className="h-6 w-6 text-primary" />,
+    description: "Share drafts of your notes with collaborators or friends seamlessly. Ideal for team research and academic work."
+  },
+  {
+    title: "Research with LLMs",
+    icon: <Sparkles className="h-6 w-6 text-primary" />,
+    description: "Go beyond your document — use integrated LLMs to get the latest research insights, citations, and related topics."
+  },
+  {
+    title: "More Smart Features",
     icon: <CheckCircle className="h-6 w-6 text-primary" />,
-    description: "Answer quizzes, ask questions, and get instant feedback from the agent."
-  },
-  {
-    title: "Language Learning",
-    icon: <Rocket className="h-6 w-6 text-primary" />,
-    description: "Improve pronunciation, fluency, and listening skills with natural conversations."
-  },
-  {
-    title: "Meditation",
-    icon: <Mic className="h-6 w-6 text-primary" />,
-    description: "Relax and focus with guided meditation sessions powered by AI."
-  },
-  {
-    title: "Take notes with AI",
-    icon: <BookOpenText className="h-6 w-6 text-primary" />,
-    description: "Capture and organize your thoughts effortlessly with AI-powered note-taking."
+    description: "Our platform keeps evolving — expect tools like summarization, citation exports, and more to boost your productivity."
   }
 ];
 
@@ -92,12 +93,12 @@ const pricingPlans = [
   {
     title: "Free",
     price: "$0",
-    features: ["5,000 Tokens","Limited experts","Basic LLM"]
+    features: ["5 PDFs","Limited experts","Basic LLM"]
   },
   {
     title: "Pro",
     price: "$10/mo",
-    features: ["50,000 Tokens","Access to all available AI experts", "Access to Best LLMs"]
+    features: ["Unlimited pdfs","Access to all available AI experts", "Access to Best LLMs"]
   },
   {
     title: "Enterprise",
@@ -111,6 +112,16 @@ export default function Home() {
 
   const {user} = useUser();
   const createUser=useMutation(api.user.createUser);
+  const userUpgradePlan = useMutation(api.user.userUpgradePlan)
+
+  const onPaymentSuccess = async () => {
+    const result = await userUpgradePlan({userEmail:user?.primaryEmailAddress.emailAddress})
+  
+    console.log(result);
+
+    toast.success('Upgraded successfully')
+    
+}
 
   useEffect(()=>{
    user&&CheckUser();
@@ -128,7 +139,9 @@ export default function Home() {
   return (
     <div className="min-h-screen w-full bg-white text-gray-900">
       {/* Navbar */}
-      <header className="flex items-center justify-between px-6 py-4 border-b">
+      <div className="w-screen min-h-screen bg-gradient-to-r from-rose-100 to-teal-100">
+
+      <header className="flex items-center justify-between px-6 py-4">
         <Image 
           src={'/logo.png'}
           width={160}
@@ -154,7 +167,7 @@ export default function Home() {
        
        <Link href={'/sign-in'}>
          <Button 
-          className=" bg-blue-500 text-white rounded-md cursor-pointer"
+          className=" bg-blue-500 text-white rounded-md cursor-pointer -mt-1"
         >
           Get Started
         
@@ -166,6 +179,7 @@ export default function Home() {
       </header>
 
       {/* Hero */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
       <section className="text-center py-20 px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -173,14 +187,17 @@ export default function Home() {
           transition={{ duration: 0.8 }}
         >
           <p className="mb-4 inline-flex items-center text-sm bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
-            🎉 Introducing Taking notes with AI
+            🎉 Turn PDFs into Smart Notes — Instantly
           </p>
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            Revolutionize Learning with <br />
+          Revolutionize Your<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-cyan-500">
-              AI-Powered Voice Agents
+             PDF Note-Taking with AI 
             </span>
-            <span className="inline-block ml-2">🎙️📚</span>
+            <span className="inline-block ml-2">📝</span>
+            <p className="text-lg md:text-xl mb-8 max-w-2xl mx-auto mt-4">
+          An intelligent workspace that lets you take notes, get instant answers from PDFs, and supercharge your research with AI — all in one place.
+        </p>
           </h2>
           {user ? (
    
@@ -206,11 +223,12 @@ Go to Dashboard
 )}
         </motion.div>
       </section>
-
+      </div>
+      </div>
       {/* Features */}
       <section id="features" className="py-16 bg-gray-50 px-6">
         <div className="max-w-6xl mx-auto">
-          <h3 className="text-3xl font-bold mb-10 text-center">What You Can Do</h3>
+          <h3 className="text-3xl font-bold mb-10 text-center">Smart Features Built for Power Users</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {features.map((feature, index) => (
               <Card key={index} className="p-6">
@@ -237,7 +255,7 @@ Go to Dashboard
 
       {/* Pricing */}
       <section id="pricing" className="py-16 px-6">
-        <div className="max-w-4xl mx-auto">
+        {/* <div className="max-w-4xl mx-auto">
           <h3 className="text-3xl font-bold mb-10 text-center">Pricing Plans</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {pricingPlans.map((plan, index) => {
@@ -282,6 +300,214 @@ Go to Dashboard
               }
             })}
           </div>
+        </div> */}
+<h3 className="text-3xl font-bold mb-10 text-center">Pricing Plans</h3>
+          <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-center md:gap-8">
+            <div
+              className="rounded-2xl border border-indigo-600 p-6 shadow-xs ring-1 ring-indigo-600 sm:order-last sm:px-8 lg:p-12"
+            >
+              <div className="text-center">
+                <h2 className="text-lg font-medium text-gray-900">
+                  Pro
+                  <span className="sr-only">Plan</span>
+                </h2>
+        
+                <p className="mt-2 sm:mt-4">
+                  <strong className="text-3xl font-bold text-gray-900 sm:text-4xl"> 9.99$ </strong>
+        
+                  <span className="text-sm font-medium text-gray-700">/One Time</span>
+                </p>
+              </div>
+        
+              <ul className="mt-6 space-y-2">
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Unlimited PDF Upload </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Unlimited Notes Taking </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Email support </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Help center access </span>
+                </li>
+              </ul>
+        
+              {/* <a
+                href="#"
+                className="mt-8 block rounded-full border border-indigo-600 bg-indigo-600 px-12 py-3 text-center text-sm font-medium text-white hover:bg-indigo-700 hover:ring-1 hover:ring-indigo-700 focus:ring-3 focus:outline-hidden"
+              >
+                Get Started
+              </a> */}
+        
+              <div className='mt-5 '>
+                {
+                  user ? (
+                    <PayPalButtons
+                      onApprove={() => {onPaymentSuccess()}}
+                      onCancel={() => console.log('Payment cancelled')}
+                      createOrder={(data, actions) => {
+                        return actions.order.create({
+                          purchase_units: [
+                            {
+                              amount: {
+                                value: 9.99,
+                                currency_code: 'USD',
+                              },
+                            },
+                          ],
+                        });
+                      }
+                        }
+                      />
+                  ) : (
+                    <Link href="/sign-in">
+                      <Button 
+                        className=" mt-8 block rounded-full border border-indigo-600 bg-indigo-600 px-12  text-center text-sm font-medium text-white hover:bg-indigo-700 hover:ring-1 hover:ring-indigo-700 focus:ring-3 focus:outline-hidden"
+                      >
+                        Get Started
+                      </Button>
+                    </Link>
+                  )
+                    
+                }
+            
+              </div>
+            </div>
+        
+            <div className="rounded-2xl border border-gray-200 p-6 shadow-xs sm:px-8 lg:p-12">
+              <div className="text-center">
+                <h2 className="text-lg font-medium text-gray-900">
+                  Free
+                  <span className="sr-only">Plan</span>
+                </h2>
+        
+                <p className="mt-2 sm:mt-4">
+                  <strong className="text-3xl font-bold text-gray-900 sm:text-4xl"> 0$ </strong>
+        
+                  <span className="text-sm font-medium text-gray-700">/month</span>
+                </p>
+              </div>
+        
+              <ul className="mt-6 space-y-2">
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> 5 pdf upload </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Unlimited Notes Taking </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Email support </span>
+                </li>
+        
+                <li className="flex items-center gap-1">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="1.5"
+                    stroke="currentColor"
+                    className="size-5 text-indigo-700 shadow-sm"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+        
+                  <span className="text-gray-700"> Help center access </span>
+                </li>
+              </ul>
+        
+              <a
+                href="#"
+                className="mt-8 block rounded-full border border-indigo-600 bg-white px-12 py-3 text-center text-sm font-medium text-indigo-600 hover:ring-1 hover:ring-indigo-600 focus:ring-3 focus:outline-hidden"
+              >
+                Current Plan
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -290,7 +516,7 @@ Go to Dashboard
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <h4 className="text-lg font-semibold mb-4">Edugentic</h4>
+              <h4 className="text-lg font-semibold mb-4">Menyadox AI</h4>
               {/* <Image 
                 src={'/logo.png'}
                 width={120}
@@ -298,7 +524,7 @@ Go to Dashboard
                 alt="Edugentic Logo"
               /> */}
               <p className="text-sm text-gray-400">
-                Revolutionizing learning with AI-powered voice agents.
+              Revolutionize Your PDF Note-Taking with AI
               </p>
             </div>
             <div>
@@ -321,7 +547,7 @@ Go to Dashboard
             </div>
           </div>
           <div className="mt-8 text-center text-sm text-gray-500">
-            &copy; {new Date().getFullYear()} Edugentic. All rights reserved.
+            &copy; {new Date().getFullYear()} Menyadox AI. All rights reserved.
           </div>
         </div>
       </footer>
