@@ -16,117 +16,103 @@ import { useAction, useMutation } from 'convex/react'
 import { api } from '../../../../convex/_generated/api'
 import { Loader2Icon } from 'lucide-react'
 import { addFileEntryToDb } from '../../../../convex/fileStorage'
-  import uuid4 from 'uuid4'
+import uuid4 from 'uuid4'
 import { useUser } from '@clerk/nextjs'
 import axios from 'axios'
 import { toast } from 'sonner'
-function UploadPdfDialog({children,isMaxFile}) {
 
-const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
-const AddFileEntry = useMutation(api.fileStorage.addFileEntryToDb);  
-const getFileUrl = useMutation(api.fileStorage.getFileUrl);
-const embeddDocument = useAction(api.myActions.ingest)
+function UploadPdfDialog({ children, isMaxFile }) {
+  const generateUploadUrl = useMutation(api.messages.generateUploadUrl);
+  const AddFileEntry = useMutation(api.fileStorage.addFileEntryToDb);  
+  const getFileUrl = useMutation(api.fileStorage.getFileUrl);
+  const embeddDocument = useAction(api.myActions.ingest)
 
-const {user} = useUser();
-const [file,setFile] = useState();
-const [fileName,setFileName] = useState();
-const [open,setOpen] = useState();
-const [loading,setLoading] = useState(false);
+  const { user } = useUser();
+  const [file, setFile] = useState();
+  const [fileName, setFileName] = useState();
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const onFileSelect = (event)=>{
+  const onFileSelect = (event) => {
     setFile(event.target.files[0])
   }
 
   const onUpload = async () => {
      setLoading(true);
 
-     
     // Step 1: Get a short-lived upload URL
     const postUrl = await generateUploadUrl();
 
-       // Step 2: POST the file to the URL
-       const result = await fetch(postUrl, {
-        method: "POST",
-        headers: { "Content-Type": file?.type },
-        body: file,
-      });
-      const { storageId } = await result.json();
+    // Step 2: POST the file to the URL
+    const result = await fetch(postUrl, {
+      method: "POST",
+      headers: { "Content-Type": file?.type },
+      body: file,
+    });
+    const { storageId } = await result.json();
 
-      console.log('storageId',storageId);
+    console.log('storageId', storageId);
 
-      const fileId = uuid4();
-      const fileUrl = await getFileUrl({storageId:storageId})
-      //Step 3: Save the newly allocated storage id to the database
+    const fileId = uuid4();
+    const fileUrl = await getFileUrl({ storageId: storageId })
+    // Step 3: Save the newly allocated storage id to the database
 
-      const resp = await AddFileEntry({
-        fileId:fileId,
-        storageId:storageId,
-        fileName:fileName??'Untitled File',
-        fileUrl:fileUrl,
-        createdBy:user?.primaryEmailAddress?.emailAddress
-      })
-      
+    await AddFileEntry({
+      fileId: fileId,
+      storageId: storageId,
+      fileName: fileName ?? 'Untitled File',
+      fileUrl: fileUrl,
+      createdBy: user?.primaryEmailAddress?.emailAddress
+    })
 
+    // API call to fetch PDF Process Data
+    const ApiResp = await axios.get('/api/pdf-loader?pdfUrl=' + fileUrl);
 
-    //   console.log(resp);
+    await embeddDocument({
+      spliText: ApiResp.data.result,
+      fileId: fileId
+    })
 
-      //API Call to fetch PDF Process Data
-
-      const ApiResp = await axios.get('/api/pdf-loader?pdfUrl='+fileUrl);
-      
-     await embeddDocument({
-        spliText:ApiResp.data.result,
-        fileId:fileId
-      })
-      
-      setLoading(false);
-      setOpen(false);
-      toast.success("File Uploaded Successfully")
+    setLoading(false);
+    setOpen(false);
+    toast.success("File Uploaded Successfully")
   }
 
   return (
-    <Dialog open={open}>
-    <DialogTrigger asChild>
-    <Button className='w-full' onClick={()=>setOpen(true)} disabled={isMaxFile}>+ Upload PDF File</Button>
-    </DialogTrigger>
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>Upload Pdf File</DialogTitle>
-        <DialogDescription>
-         <div className=''>
-                <h2 className='mt-5'>Select a file to Upload</h2>
-            <div className='flex  gap-2 p-3 rounded-md border'>
-                <input type='file' accept='application/pdf'
-                onChange={(event)=>onFileSelect(event)}
-                />
-            </div>
-
-            <div className='mt-2'>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className='w-full' onClick={() => setOpen(true)} disabled={isMaxFile}>
+          + Upload PDF File
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Upload Pdf File</DialogTitle>
+          <DialogDescription>
+            <div>
+              <h2 className='mt-5'>Select a file to Upload</h2>
+              <div className='flex gap-2 p-3 rounded-md border'>
+                <input type='file' accept='application/pdf' onChange={onFileSelect} />
+              </div>
+              <div className='mt-2'>
                 <label>File Name*</label>
-                <Input placeholder='File Name' onChange={(e)=>setFileName(e.target.value)}/>
+                <Input placeholder='File Name' onChange={(e) => setFileName(e.target.value)} />
+              </div>
             </div>
-
-
-         </div>
-        </DialogDescription>
-      </DialogHeader>
-      <DialogFooter className="sm:justify-end">
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="sm:justify-end">
           <DialogClose asChild>
             <Button type="button" variant="secondary">
               Close
             </Button>
-           
           </DialogClose>
           <Button onClick={onUpload} disabled={loading}>
-              {
-                loading?
-                <Loader2Icon className='animate-spin'/>:"Upload"
-              }
-            </Button>
+            {loading ? <Loader2Icon className='animate-spin'/> : "Upload"}
+          </Button>
         </DialogFooter>
-    </DialogContent>
-  </Dialog>
-  
+      </DialogContent>
+    </Dialog>
   )
 }
 

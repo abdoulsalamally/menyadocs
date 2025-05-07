@@ -62,11 +62,11 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
 
 
 
-  return editor&&(
+  return editor && (
     <div className='p-5'>
-        <div className="control-group">
-        <div className="button-group flex gap-3">
-        <button
+      <div className="control-group">
+        <div className="button-group flex flex-wrap gap-3 sm:gap-3 sm:flex-nowrap">
+          <button
             onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
             className={editor.isActive('heading', { level: 1 }) ? 'is-active' : ''}
           >
@@ -88,21 +88,19 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
             onClick={() => editor.chain().focus().toggleBold().run()}
             className={editor?.isActive('bold') ? 'text-blue-500' : ''}
           >
-           <Bold/>
+            <Bold />
           </button>
-
           <button
             onClick={() => editor.chain().focus().toggleItalic().run()}
             className={editor.isActive('italic') ? 'text-blue-500' : ''}
           >
-            <Italic/>
+            <Italic />
           </button>
-
           <button
             onClick={() => editor.chain().focus().toggleUnderline().run()}
             className={editor.isActive('underline') ? 'text-blue-500' : ''}
           >
-            <Underline/>
+            <Underline />
           </button>
           <button
             onClick={() => editor.chain().focus().toggleBulletList().run()}
@@ -110,27 +108,23 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
           >
             <List />
           </button>
-
           <button
             onClick={() => editor.chain().focus().toggleCode().run()}
             className={editor.isActive('code') ? 'text-blue-500' : ''}
           >
-          
-           <Code />
+            <Code />
           </button>
-
           <button
             onClick={() => editor.chain().focus().toggleHighlight().run()}
             className={editor.isActive('highlight') ? 'text-blue-500' : ''}
           >
             <Highlighter />
           </button>
-
           <button
             onClick={() => editor.chain().focus().setTextAlign('left').run()}
             className={editor.isActive({ textAlign: 'left' }) ? 'text-blue-500' : ''}
           >
-           <AlignLeft />
+            <AlignLeft />
           </button>
           <button
             onClick={() => editor.chain().focus().setTextAlign('center').run()}
@@ -150,20 +144,14 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
           >
             <AlignJustify />
           </button>
-
           <button
             onClick={() => onAiClick()}
             className='hover:text-blue-500'
           >
             <Sparkles />
           </button>
-
-         
-         
-      
-
-          </div>
-          </div>
+        </div>
+      </div>
     </div>
   )
 }

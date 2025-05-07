@@ -1,11 +1,20 @@
 import { UserButton } from '@clerk/nextjs'
 import React from 'react'
+import { Menu } from "lucide-react"; 
 
-function Header() {
+function Header({ onToggleSidebar }) {
   return (
-    <div className='flex justify-end p-5 shadow-sm'>
+    <header className="flex items-center p-4 bg-gray-100">
+      <div className="md:hidden">
+        <button onClick={onToggleSidebar}>
+          <Menu size={24} />
+        </button>
+      </div>
+      <div className="flex-1" />
+      <div>
         <UserButton/>
-    </div>
+      </div>
+    </header>
   )
 }
 
