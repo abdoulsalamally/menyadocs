@@ -5,6 +5,7 @@ import { TaskType } from "@google/generative-ai";
 import { v } from "convex/values";
 
 
+
 export const ingest = action({
   args: {
     spliText: v.any(),
@@ -49,3 +50,4 @@ export const search = action({
     return JSON.stringify(resultOne)
   },
 });
+
