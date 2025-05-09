@@ -1,6 +1,6 @@
 import { useAction, useMutation } from 'convex/react'
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, Highlighter, Italic, List, Sparkles, Underline } from 'lucide-react'
-import React from 'react'
+import React, { useState } from 'react'
 import { api } from '../../../../convex/_generated/api'
 import { useParams } from 'next/navigation';
 import {chatSession} from '../../../../configs/AIModel'
@@ -10,13 +10,16 @@ import { Button } from '@/components/ui/button';
 
 
 function EditorExtensions({editor}) {
+  const [loading, setLoading] = useState(false)
  const {fileId} = useParams();
   const SearchAI = useAction(api.myActions.search)
   const saveNotes = useMutation(api.notes.addNotes)
  const {user} = useUser()
 
   const onAiClick = async() =>{
-    toast("AI is getting your answer...")
+    setLoading(true)
+  
+    toast("🤖 Cooking up some brainy magic...")
 const selectedText=editor.state.doc.textBetween(
   editor.state.selection.from,
   editor.state.selection.to,
@@ -62,7 +65,7 @@ if (AllUnformattedAnswer.trim() === '') {
     fileId:fileId,
     createdBy:user?.primaryEmailAddress.emailAddress
   })
-
+setLoading(false)
           }
 
 
@@ -72,7 +75,7 @@ if (AllUnformattedAnswer.trim() === '') {
     <div className='p-5'>
        <div className="bg-blue-50/50 mb-4 p-3 rounded-xl border border-blue-200 flex items-center gap-2">
             <h2 className="text-sm text-blue-600">
-              📝Write, select✅ your text and press Ask AI 🤖 for instant answers!
+            📝Write, select text✅, hit Ask AI 🤖, let the AI sprinkle its magic dust with your PDF✨📃!
             </h2>
           </div>
       <div className="control-group">
@@ -156,6 +159,7 @@ if (AllUnformattedAnswer.trim() === '') {
             <AlignJustify />
           </button>
           <Button
+            disabled={loading}
             onClick={() => onAiClick()}
             className='bg-blue-500 hover:bg-blue-500'
           >
