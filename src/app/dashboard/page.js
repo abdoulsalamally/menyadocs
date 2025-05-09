@@ -5,6 +5,8 @@ import { api } from '../../../convex/_generated/api'
 import { useUser } from '@clerk/nextjs'
 import Image from 'next/image'
 import Link from 'next/link'
+import moment from 'moment';
+
 
 function page() {
 
@@ -28,7 +30,7 @@ function page() {
               <Image src={'/pdf.png'} alt='pdf' width={50} height={50}/>
            
            <h2 className='mt-3 text-lg font-medium'>{file?.fileName}</h2>
-           <h2>{file._creationTime}</h2>
+           <h2 className='text-gray-400 text-sm'>{moment(file._creationTime).fromNow()}</h2>
             </div>
               
               </Link>

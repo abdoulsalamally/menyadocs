@@ -42,7 +42,7 @@ export const search = action({
       }),
       { ctx });
 
-    const resultOne = await (await vectorStore.similaritySearch(args.query, 1))
+    const resultOne = await (await vectorStore.similaritySearch(args.query, 2))
     .filter(q=>q.metadata.fileId==args.fileId)
 
     console.log('result :::',resultOne);

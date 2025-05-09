@@ -45,7 +45,7 @@ function TextEditor({fileId}) {
   return (
     <div >
         <EditorExtensions editor={editor}/>
-       <div className='overflow-scroll h-[88vh]'>
+       <div className='overflow-scroll h-[70vh]'>
        <EditorContent editor={editor} />
        </div>
     </div>

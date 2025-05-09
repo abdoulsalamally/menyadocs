@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import {chatSession} from '../../../../configs/AIModel'
 import { toast } from 'sonner';
 import { useUser } from '@clerk/nextjs';
+import { Button } from '@/components/ui/button';
 
 
 function EditorExtensions({editor}) {
@@ -37,8 +38,13 @@ unformattedAns&&unformattedAns.forEach(item => {
 });
 
 
-const PROMPT="For question :"+selectedText+" and with the given content as answer,"+
-            " please give appropriate answer in HTML format. The answer content is"+AllUnformattedAnswer;
+let PROMPT = '';
+
+if (AllUnformattedAnswer.trim() === '') {
+  PROMPT = `For the question: "${selectedText}", we couldn't find enough relevant information in the provided content. Please reason and provide an appropriate answer based on general knowledge in HTML format you can also use emojis where needed to attract the attention of the user. This is because we missed relevant information from the document. Make at the begining of the answer "We couldnt find what you're looking for from the document but we are thrilled to tell you something about it".`;
+} else {
+  PROMPT = `For the question: "${selectedText}" and with the given content as the answer, please provide an appropriate response in HTML format, you can also use emojis where needed to attract the attention of the user. The answer content is: ${AllUnformattedAnswer}. And if the The provided answer is incomplete, please reason and provide an appropriate answer based on general knowledge by summarizing your reasoned answer to one or two paragraph  by avoiding telling at the begining of the answer "The provided answer is incomplete and grammatically incorrect." Instead go ahead and complete the answer without telling the user he has made a mistake.`;
+}
 
  
  const AiModelResult = await chatSession.sendMessage(PROMPT)
@@ -64,6 +70,11 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
 
   return editor && (
     <div className='p-5'>
+       <div className="bg-blue-50/50 mb-4 p-3 rounded-xl border border-blue-200 flex items-center gap-2">
+            <h2 className="text-sm text-blue-600">
+              📝Write, select✅ your text and press Ask AI 🤖 for instant answers!
+            </h2>
+          </div>
       <div className="control-group">
         <div className="button-group flex flex-wrap gap-3 sm:gap-3 sm:flex-nowrap">
           <button
@@ -144,14 +155,16 @@ const PROMPT="For question :"+selectedText+" and with the given content as answe
           >
             <AlignJustify />
           </button>
-          <button
+          <Button
             onClick={() => onAiClick()}
-            className='hover:text-blue-500'
+            className='bg-blue-500 hover:bg-blue-500'
           >
-            <Sparkles />
-          </button>
+            Ask AI 🤖
+          </Button>
         </div>
       </div>
+
+     
     </div>
   )
 }
