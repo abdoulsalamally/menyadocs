@@ -1,5 +1,5 @@
 import { useAction, useMutation, useQuery } from 'convex/react'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, Highlighter, Italic, List, Sparkles, Underline } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, Download, Highlighter, Italic, List, Sparkles, Underline } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
 import { api } from '../../../../convex/_generated/api'
 import { useParams } from 'next/navigation';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { useUser } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 import axios from 'axios'
+
 
 function chunkText(text, maxLength = 2000) {
   const chunks = [];
@@ -40,13 +41,16 @@ function EditorExtensions({editor}) {
 
 const summarizeClick = async () => {
   setLoadingSummary(true);
-  const toastId = toast.loading("🤖 Summarizing the PDF...");
+  const toastId = toast.loading("🤖 fetching the PDF data...");
   
   try {
     // API call to fetch PDF Process Data
         // API call to fetch PDF Process Data
         const ApiResp = await axios.get('/api/pdf-loader?pdfUrl=' + fileInfo?.fileUrl);
         const text = ApiResp.data.result.join("\n");
+        toast.success("fetched successfully!", { id: toastId });
+
+        const toastIdSummarize = toast.loading("🤖 Summarizing the PDF...");
 
         const chunks = chunkText(text);
 
@@ -59,9 +63,12 @@ const summarizeClick = async () => {
  
 
  const summaries = [];
+ toast.success("Summarized successfully!", { id: toastIdSummarize });
+
+ const toastIdAi = toast.loading("🤖 Cooking up some brainy magic...");
 
 for (const chunk of chunks) {
-  const prompt = `Summarize the following part of a document and please provide an appropriate response in HTML format, don't forget a <br> tag at the end. Don't put any introduction just provide direct response:\n\n${chunk}`;
+  const prompt = `Summarize the following part of a document and please provide an appropriate response in HTML format, don't forget a <br> tag at the end. Don't put any introduction just provide direct response, summarize it in it's original language:\n\n${chunk}`;
   const result = await chatSession.sendMessage(prompt);
   summaries.push(result.response.text());
 }
@@ -81,10 +88,12 @@ const AllText = editor.getHTML();
     createdBy:user?.primaryEmailAddress.emailAddress
   })
    
-    toast.success("✅ PDF summarized successfully!", { id: toastId });
+    toast.success("✅ PDF summarized successfully!", { id: toastIdAi });
   } catch (error) {
     console.error('Error summarizing PDF:', error);
     toast.error("❌ Failed to summarize the PDF.", { id: toastId });
+ 
+
   } finally {
     setLoadingSummary(false);
   }
@@ -154,7 +163,59 @@ toast.success("Generated the answer successfully!", { id: toastId });
           }
 
 
+            // New function: Download notes as HTML file
+  // const downloadNotes = () => {
+  //   const content = editor.getHTML()
+  //   const blob = new Blob([content], { type: 'text/html' })
+  //   const url = URL.createObjectURL(blob)
+  //   const link = document.createElement('a')
+  //   link.href = url
+  //   link.download = 'notes.html'
+  //   document.body.appendChild(link)
+  //   link.click()
+  //   document.body.removeChild(link)
+  //   URL.revokeObjectURL(url)
+  // }
 
+  const downloadNotes = () => {
+    const title = `Menyadox - "${fileInfo?.fileName || 'Untitled Document'}"`;
+    const link = fileInfo?.fileUrl ? `\n\nLink: ${fileInfo.fileUrl}\n\n` : '\n\n';
+    const content = editor.getText();
+    const fullContent = `${title}${link}${content}\n\n${title}${link}`;
+    const blob = new Blob([fullContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const linkElement = document.createElement('a');
+    linkElement.href = url;
+    linkElement.download = 'notes.txt';
+    document.body.appendChild(linkElement);
+    linkElement.click();
+    document.body.removeChild(linkElement);
+    URL.revokeObjectURL(url);
+  };
+
+  // New function: Share notes using Web Share API (fallback: copy to clipboard)
+  const shareNotes = async () => {
+    const content = editor.getHTML()
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'My Notes',
+          text: 'Check out my notes!',
+          url: window.location.href, // optionally use a link to these notes
+        })
+      } catch (error) {
+        console.error('Error sharing:', error)
+      }
+    } else {
+      // fallback: copy the content to the clipboard
+      try {
+        await navigator.clipboard.writeText(content)
+        toast.success("Notes copied to clipboard!")
+      } catch (error) {
+        console.error('Failed to copy:', error)
+      }
+    }
+  }
 
   return editor && (
     <div className='p-5'>
@@ -246,21 +307,25 @@ toast.success("Generated the answer successfully!", { id: toastId });
           <Button
             disabled={loading}
             onClick={() => onAiClick()}
-            className='bg-blue-500 hover:bg-blue-500'
+            className='bg-blue-500 hover:bg-blue-500  p-1'
           >
             Ask PDF 🤖
           </Button>
           <Button
             disabled={loadingSummary}
             onClick={() => summarizeClick()}
-            className='bg-blue-500 hover:bg-blue-500 -ml-2'
+            className='bg-blue-500 hover:bg-blue-500 -ml-2 p-1'
           >
             Summarize 📃
           </Button>
+          <button
+            onClick={downloadNotes}
+            className=' hover:bg-blue-500 -ml-2'
+          >
+          <Download />
+          </button>
         </div>
       </div>
-
-     
     </div>
   )
 }
