@@ -18,7 +18,7 @@ function TextEditor({fileId}) {
     fileId:fileId
   })
 
-  console.log('GetNoteQuery',GetNoteQuery);
+  // console.log('GetNoteQuery',GetNoteQuery);
 
     const editor = useEditor({
         extensions: [StarterKit,Highlight,Code,BulletList,ListItem,Underline, TextAlign.configure({

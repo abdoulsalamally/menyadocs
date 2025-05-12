@@ -26,7 +26,7 @@ export async function GET(req){
     //2. split the text
 
     const splitter = new RecursiveCharacterTextSplitter({
-        chunkSize: 100,
+        chunkSize: 1000,
         chunkOverlap: 20,
       });
 
