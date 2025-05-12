@@ -19,9 +19,14 @@ const features = [
     description: "A powerful, intuitive editor to jot down thoughts, highlight text, organize ideas, and format your research notes as you go."
   },
   {
-    title: "Ask AI Anything",
+    title: "Ask your Doc Anything",
     icon: <Search className="h-6 w-6 text-primary" />,
     description: "Ask questions directly inside your PDF and receive instant AI-powered answers that are contextually aware of your document."
+  },
+  {
+    title: "Summarize Your Doc",
+    icon: <BookOpenText className="h-6 w-6 text-primary" />,
+    description: "Get concise summaries of your PDFs with a single click, saving you time and effort in understanding lengthy documents."
   },
   {
     title: "Auto-Saving",
@@ -38,11 +43,12 @@ const features = [
     icon: <Sparkles className="h-6 w-6 text-primary" />,
     description: "Go beyond your document — use integrated LLMs to get the latest research insights, citations, and related topics."
   },
-  {
-    title: "More Smart Features",
-    icon: <CheckCircle className="h-6 w-6 text-primary" />,
-    description: "Our platform keeps evolving — expect tools like summarization, citation exports, and more to boost your productivity."
-  }
+  // {
+  //   title: "More Smart Features",
+  //   icon: <CheckCircle className="h-6 w-6 text-primary" />,
+  //   description: "Our platform keeps evolving — expect tools like summarization, citation exports, and more to boost your productivity."
+  // }
+ 
 ];
 
 const pricingPlans = [
