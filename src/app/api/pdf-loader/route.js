@@ -3,7 +3,6 @@ import { WebPDFLoader } from "@langchain/community/document_loaders/web/pdf";
 // import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
 // const pdfUrl = 'https://modest-heron-8.convex.cloud/api/storage/3039cca8-5b85-47a7-9183-3a38e4dd1d8f'
-
 export async function GET(req){
     //1. load pdf file
 

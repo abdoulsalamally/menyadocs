@@ -27,13 +27,13 @@ function Workspace() {
         <div className='grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 gap-5'>
             <div>
  {/* Text Editor */}
-<TextEditor fileId={fileId} />
+       <TextEditor fileId={fileId} />
 
             </div>
             <div>
 {/* Pdf Viewer */}
 
-<PdfViewer fileUrl={fileInfo?.fileUrl} />
+       <PdfViewer fileUrl={fileInfo?.fileUrl} />
             </div>
         </div>
     </div>
