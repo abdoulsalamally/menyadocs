@@ -16,7 +16,7 @@ export const ingest = action({
       args.spliText,
       { fileId: args.fileId }, // Wrap fileId in an object to include it as metadata
       new GoogleGenerativeAIEmbeddings({
-        apiKey: process.env.NEXT_PUBLIC_GOOGLE_API_KEY,
+        apiKey: "AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s",
         model: "text-embedding-004", // 768 dimensions
         taskType: TaskType.RETRIEVAL_DOCUMENT,
         title: "Document title",
@@ -36,7 +36,7 @@ export const search = action({
   handler: async (ctx, args) => {
     const vectorStore = new ConvexVectorStore(
       new GoogleGenerativeAIEmbeddings({
-        apiKey:process.env.NEXT_PUBLIC_GOOGLE_API_KEY,
+        apiKey:"AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s",
         model: "text-embedding-004", // 768 dimensions
         taskType: TaskType.RETRIEVAL_DOCUMENT,
         title: "Document title",

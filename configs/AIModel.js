@@ -1,6 +1,6 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
+const apiKey = "AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s";
 
 let genAI;
 try {
