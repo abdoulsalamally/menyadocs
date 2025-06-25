@@ -16,7 +16,7 @@ export async function GET(req) {
 
     // 3. Summarize using Gemini LLM
     const model = new GoogleGenerativeAI({
-      apiKey: "AIzaSyA5soOGXB7SeFj8nIhJFdA51DyEqzL0w6c",
+      apiKey: process.env.NEXT_PUBLIC_GOOGLE_API_KEY,
       model: "gemini-1.5-flash", // Use LLM model, not embedding
     });
 
