@@ -1,6 +1,10 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const apiKey = "AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s";
+const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+
+if (!apiKey) {
+    throw new Error("Missing GOOGLE_GENERATIVE_AI_API_KEY environment variable.");
+}
 
 let genAI;
 try {
