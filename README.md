@@ -148,18 +148,33 @@ npm install
 
 ### Environment Configuration
 
-Create a `.env.local` file in the project root.
+Copy the example environment file to `.env.local` in the project root and fill in the values:
 
-The application reads the following public configuration values directly:
+```bash
+cp .env.example .env.local
+```
+
+The example file lists the configuration used by the application:
 
 ```env
 NEXT_PUBLIC_CONVEX_URL=
 NEXT_PUBLIC_PAYPAL_CLIENT_ID=
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+GOOGLE_GENERATIVE_AI_API_KEY=
 ```
 
-Clerk must also be configured using the credentials and environment variables required by the installed Clerk Next.js integration.
+Keep `GOOGLE_GENERATIVE_AI_API_KEY` server-side. Do not rename it with the `NEXT_PUBLIC_` prefix or expose it to browser code.
 
-**Important:** The current repository contains Google AI credentials directly in source files. Before deploying or publishing a production-ready version, replace those credentials with server-side environment variables, revoke any exposed credentials, and update the application to read the replacement securely. Do not commit API keys or other secrets.
+**Convex configuration:** The embedding actions run in Convex, so configure the same Google API key in the Convex deployment environment as well as your local Next.js environment. For the active Convex deployment, run:
+
+```bash
+npx convex env set GOOGLE_GENERATIVE_AI_API_KEY
+```
+
+When prompted, provide the key securely. Repeat this for each Convex deployment (for example, development and production). The value in `.env.local` is used by Next.js server-side code; it is not automatically copied into Convex deployment settings.
+
+The `.env` and `.env.local` files are ignored by Git. Only `.env.example` is committed, with empty values. Never commit real credentials.
 
 ### Convex Setup
 
