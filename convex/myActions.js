@@ -6,6 +6,14 @@ import { v } from "convex/values";
 
 
 
+const getGoogleApiKey = () => {
+  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (!apiKey) {
+    throw new Error("Missing GOOGLE_GENERATIVE_AI_API_KEY environment variable.");
+  }
+  return apiKey;
+};
+
 export const ingest = action({
   args: {
     spliText: v.any(),
@@ -16,7 +24,7 @@ export const ingest = action({
       args.spliText,
       { fileId: args.fileId }, // Wrap fileId in an object to include it as metadata
       new GoogleGenerativeAIEmbeddings({
-        apiKey: "AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s",
+        apiKey: getGoogleApiKey(),
         model: "text-embedding-004", // 768 dimensions
         taskType: TaskType.RETRIEVAL_DOCUMENT,
         title: "Document title",
@@ -36,7 +44,7 @@ export const search = action({
   handler: async (ctx, args) => {
     const vectorStore = new ConvexVectorStore(
       new GoogleGenerativeAIEmbeddings({
-        apiKey:"AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s",
+        apiKey: getGoogleApiKey(),
         model: "text-embedding-004", // 768 dimensions
         taskType: TaskType.RETRIEVAL_DOCUMENT,
         title: "Document title",
