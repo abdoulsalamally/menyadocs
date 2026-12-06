@@ -15,8 +15,16 @@ export async function GET(req) {
     const fullText = docs.map(doc => doc.pageContent).join("\n").slice(0, 5000); // Gemini limit is ~8k tokens; truncate if needed
 
     // 3. Summarize using Gemini LLM
+    const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Server configuration error: GOOGLE_GENERATIVE_AI_API_KEY is not set." },
+        { status: 500 }
+      );
+    }
+
     const model = new GoogleGenerativeAI({
-      apiKey: "AIzaSyDi21tmFyVLCG41Wbnp0VuPF0QlG2TFT-s",
+      apiKey,
       model: "gemini-1.5-flash", // Use LLM model, not embedding
     });
 
